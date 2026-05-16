@@ -22,6 +22,9 @@ public class SubscriberBean implements Serializable {
     private Subscriber newSubscriber;
     private Subscriber selected;
 
+    private static final String PHONE_FORMAT_MSG =
+            "Phone must start with 254 followed by 9 digits (12 digits total, e.g. 254712345678).";
+
     private final SubscriberDAO dao = new SubscriberDAO();
 
 
@@ -42,7 +45,7 @@ public class SubscriberBean implements Serializable {
 
     public void addSubscriber() {
         if (!newSubscriber.getPhone().matches("^254\\d{9}$")) {
-            addError("Phone must start with 254 and be exactly 12 digits.");
+            addError(PHONE_FORMAT_MSG);
             return;
         }
         try {
@@ -68,7 +71,7 @@ public class SubscriberBean implements Serializable {
 
     public void updateSubscriber() {
         if (!selected.getPhone().matches("^254\\d{9}$")) {
-            addError("Phone must start with 254 and be exactly 12 digits.");
+            addError(PHONE_FORMAT_MSG);
             return;
         }
         try {

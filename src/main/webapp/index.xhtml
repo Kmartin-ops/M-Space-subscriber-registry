@@ -38,7 +38,7 @@
 
     <div class="page-header">
         <h1>M-Space Subscriber Registry</h1>
-        <p>Manage subscriber records - add, edit, delete and export.</p>
+        <p>Manage subscriber records - Add, Edit, Delete and Export.</p>
     </div>
 
     <!--Adding  Subscriber-->
@@ -69,7 +69,8 @@
                                  requiredMessage="Phone number is required."
                                  placeholder="e.g. 254712345678"
                                  style="width:200px">
-                        <f:validateRegex pattern="^254\d{9}$"/>
+                        <f:validateRegex pattern="^254\d{9}$"
+                                         validatorMessage="Phone must start with 254 followed by 9 digits (12 digits total, e.g. 254712345678)."/>
                     </p:inputText>
                     <p:message for="phone"/>
                 </div>
@@ -193,6 +194,8 @@
                   resizable="false"
                   style="width:420px">
 
+            <h:inputHidden id="editId" value="#{subscriberBean.selected.id}"/>
+
             <h:panelGrid columns="2" cellpadding="10">
 
                 <h:outputLabel value="Full Name:" for="editFullName"/>
@@ -202,10 +205,18 @@
                              style="width:220px"/>
 
                 <h:outputLabel value="Phone:" for="editPhone"/>
-                <p:inputText id="editPhone"
-                             value="#{subscriberBean.selected.phone}"
-                             required="true"
-                             style="width:220px"/>
+                <h:panelGroup>
+                    <p:inputText id="editPhone"
+                                 value="#{subscriberBean.selected.phone}"
+                                 required="true"
+                                 requiredMessage="Phone number is required."
+                                 placeholder="e.g. 254712345678"
+                                 style="width:220px">
+                        <f:validateRegex pattern="^254\d{9}$"
+                                         validatorMessage="Phone must start with 254 followed by 9 digits (12 digits total, e.g. 254712345678)."/>
+                    </p:inputText>
+                    <p:message for="editPhone" display="text"/>
+                </h:panelGroup>
 
                 <h:outputLabel value="Status:" for="editStatus"/>
                 <p:selectOneMenu id="editStatus"
@@ -221,8 +232,8 @@
                 <p:commandButton value="Save"
                                  icon="pi pi-check"
                                  action="#{subscriberBean.updateSubscriber}"
-                                 process="editFullName editPhone editStatus"
-                                 update="tableForm:tableGrowl tableForm:subscriberTable"
+                                 process="editDialog"
+                                 update="tableForm:tableGrowl tableForm:subscriberTable tableForm:editDialog"
                                  oncomplete="if(!args.validationFailed) PF('editDialogVar').hide()"/>
 
                 <p:commandButton value="Cancel"
