@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>M-Space Subscriber Registry</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; }
+        .page-header {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white;
+            padding: 20px 30px;
+            margin-bottom: 24px;
+        }
+        .page-header h1 { margin: 0; font-size: 1.8rem; }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 0 20px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .card h2 {
+            margin-top: 0;
+            color: #1a237e;
+            border-bottom: 2px solid #e8eaf6;
+            padding-bottom: 10px;
+        }
+        .field-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+        .field-block { display: flex; flex-direction: column; gap: 4px; }
+        .field-block label { font-weight: bold; font-size: 0.85rem; color: #555; }
+    </style>
+</h:head>
+
+<h:body>
+
+    <div class="page-header">
+        <h1>M-Space Subscriber Registry</h1>
+        <p>Manage subscriber records - add, edit, delete and export.</p>
+    </div>
+
+    <!--Adding  Subscriber-->
+    <h:form id="addForm">
+
+        <p:growl id="addGrowl" showDetail="true" life="4000"/>
+
+        <div class="card">
+            <h2>Add Subscriber</h2>
+            <div class="field-row">
+
+                <div class="field-block">
+                    <label for="fullName">Full Name *</label>
+                    <p:inputText id="fullName"
+                                 value="#{subscriberBean.newSubscriber.fullName}"
+                                 required="true"
+                                 requiredMessage="Full name is required."
+                                 placeholder="e.g. Alice Wanjiru"
+                                 style="width:200px"/>
+                    <p:message for="fullName"/>
+                </div>
+
+                <div class="field-block">
+                    <label for="phone">Phone * (starts with 254)</label>
+                    <p:inputText id="phone"
+                                 value="#{subscriberBean.newSubscriber.phone}"
+                                 required="true"
+                                 requiredMessage="Phone number is required."
+                                 placeholder="e.g. 254712345678"
+                                 style="width:200px">
+                        <f:validateRegex pattern="^254\d{9}$"/>
+                    </p:inputText>
+                    <p:message for="phone"/>
+                </div>
+
+                <div class="field-block">
+                    <label for="status">Status *</label>
+                    <p:selectOneMenu id="status"
+                                     value="#{subscriberBean.newSubscriber.status}"
+                                     required="true"
+                                     requiredMessage="Please select a status."
+                                     style="width:140px">
+                        <f:selectItem itemLabel="-- Select --" itemValue=""/>
+                        <f:selectItem itemLabel="Active"       itemValue="Active"/>
+                        <f:selectItem itemLabel="Inactive"     itemValue="Inactive"/>
+                    </p:selectOneMenu>
+                    <p:message for="status"/>
+                </div>
+
+                <div class="field-block">
+                    <label>&#160;</label>
+                    <p:commandButton value="Add Subscriber"
+                                     icon="pi pi-plus"
+                                     action="#{subscriberBean.addSubscriber}"
+                                     update="addForm:addGrowl tableForm:subscriberTable"
+                                     styleClass="ui-button-success"/>
+                </div>
+
+            </div>
+        </div>
+
+    </h:form>
+
+    <!-- Table, Export and Edit Dialog-->
+    <h:form id="tableForm">
+
+        <p:growl id="tableGrowl" showDetail="true" life="4000"/>
+
+        <div class="card">
+            <h2>Subscriber List</h2>
+
+
+            <p:commandButton value="Export to Excel"
+                             icon="pi pi-file-excel"
+                             style="margin-right:8px;margin-bottom:12px"
+                             ajax="false"
+                             immediate="true">
+                <p:dataExporter type="xls"
+                                target="subscriberTable"
+                                fileName="subscribers"
+                                excludeColumns="4"/>
+            </p:commandButton>
+
+            <p:commandButton value="Export to PDF"
+                             icon="pi pi-file-pdf"
+                             style="margin-bottom:12px"
+                             ajax="false"
+                             immediate="true">
+                <p:dataExporter type="pdf"
+                                target="subscriberTable"
+                                fileName="subscribers"
+                                excludeColumns="4"/>
+            </p:commandButton>
+
+
+            <p:dataTable id="subscriberTable"
+                         value="#{subscriberBean.subscribers}"
+                         var="sub"
+                         paginator="true"
+                         rows="10"
+                         rowsPerPageTemplate="5,10,20"
+                         emptyMessage="No subscribers found."
+                         stripedRows="true">
+
+                <p:column headerText="ID" style="width:60px;text-align:center">
+                    <h:outputText value="#{sub.id}"/>
+                </p:column>
+
+                <p:column headerText="Full Name">
+                    <h:outputText value="#{sub.fullName}"/>
+                </p:column>
+
+                <p:column headerText="Phone Number">
+                    <h:outputText value="#{sub.phone}"/>
+                </p:column>
+
+                <p:column headerText="Status" style="width:100px;text-align:center">
+                    <h:outputText value="#{sub.status}"/>
+                </p:column>
+
+                <p:column headerText="Actions"
+                          style="width:190px;text-align:center"
+                          exportable="false">
+
+                    <p:commandButton value="Edit"
+                                     icon="pi pi-pencil"
+                                     styleClass="ui-button-warning"
+                                     style="margin-right:6px"
+                                     process="@this"
+                                     action="#{subscriberBean.prepareEdit(sub)}"
+                                     update="tableForm:editDialog"
+                                     oncomplete="PF('editDialogVar').show()"/>
+
+                    <p:commandButton value="Delete"
+                                     icon="pi pi-trash"
+                                     styleClass="ui-button-danger"
+                                     process="@this"
+                                     action="#{subscriberBean.deleteSubscriber(sub.id)}"
+                                     update="tableForm:tableGrowl tableForm:subscriberTable"
+                                     onclick="return confirm('Delete #{sub.fullName}?')"/>
+
+                </p:column>
+
+            </p:dataTable>
+        </div>
+
+        <!-- Edit Dialog -->
+        <p:dialog id="editDialog"
+                  header="Edit Subscriber"
+                  widgetVar="editDialogVar"
+                  modal="true"
+                  resizable="false"
+                  style="width:420px">
+
+            <h:panelGrid columns="2" cellpadding="10">
+
+                <h:outputLabel value="Full Name:" for="editFullName"/>
+                <p:inputText id="editFullName"
+                             value="#{subscriberBean.selected.fullName}"
+                             required="true"
+                             style="width:220px"/>
+
+                <h:outputLabel value="Phone:" for="editPhone"/>
+                <p:inputText id="editPhone"
+                             value="#{subscriberBean.selected.phone}"
+                             required="true"
+                             style="width:220px"/>
+
+                <h:outputLabel value="Status:" for="editStatus"/>
+                <p:selectOneMenu id="editStatus"
+                                 value="#{subscriberBean.selected.status}"
+                                 style="width:220px">
+                    <f:selectItem itemLabel="Active"   itemValue="Active"/>
+                    <f:selectItem itemLabel="Inactive" itemValue="Inactive"/>
+                </p:selectOneMenu>
+
+            </h:panelGrid>
+
+            <f:facet name="footer">
+                <p:commandButton value="Save"
+                                 icon="pi pi-check"
+                                 action="#{subscriberBean.updateSubscriber}"
+                                 process="editFullName editPhone editStatus"
+                                 update="tableForm:tableGrowl tableForm:subscriberTable"
+                                 oncomplete="if(!args.validationFailed) PF('editDialogVar').hide()"/>
+
+                <p:commandButton value="Cancel"
+                                 icon="pi pi-times"
+                                 onclick="PF('editDialogVar').hide()"
+                                 type="button"
+                                 styleClass="ui-button-secondary"
+                                 style="margin-left:8px"/>
+            </f:facet>
+
+        </p:dialog>
+
+    </h:form>
+
+</h:body>
+</html>
